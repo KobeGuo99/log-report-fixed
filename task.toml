@@ -1,0 +1,32 @@
+artifacts = ["/app/report.json"]
+
+[task]
+name = "dynamo/log-report"
+description = "Parse an Apache-style access log into a small JSON summary report."
+
+[metadata]
+category = "data_processing_and_etl"
+subcategory = "text_processing"
+task_objective = ["transform", "generate"]
+artifact_type = ["text_or_log_file", "generated_output_artifact"]
+expert_time_estimate_hours = 0.3
+model_tested = "GPT-5.4"
+agent_tested = "Terminus-2"
+difficulty_explanation = "Parse a small Apache-style access log and emit summary stats (request count, unique client count, most-requested path) as JSON, with an explicit tie-break rule for the top path."
+solution_explanation = "Stream the log line by line, take the leading token as the client IP, and regex-match the quoted request line for the HTTP path; accumulate counts in a Counter and a set, then emit the three fields as JSON."
+verification_explanation = "The verifier independently re-derives total_requests, unique_ips, and top_path from the same /app/access.log using its own parsing logic (not copied from solve.py) and asserts the agent's /app/report.json matches exactly, so a stub or wrong-valued report fails."
+
+[verifier]
+timeout_sec = 120.0
+
+[agent]
+timeout_sec = 120.0
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 10240
+gpus = 0
+allow_internet = true
+mcp_servers = []
